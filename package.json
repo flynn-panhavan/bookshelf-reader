@@ -1,0 +1,10 @@
+{
+  "name": "bookshelf-reader",
+  "version": "1.0.0",
+  "description": "Personal ebook reader and reading list. Reads EPUB, MOBI, PDF, DOCX, HTML, TXT and CBZ in the browser.",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve .",
+    "test": "node tests/mobi.test.js"
+  }
+}

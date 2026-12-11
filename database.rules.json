@@ -1,0 +1,64 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "appConfig": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase() === 'panha.flynnman@gmail.com'",
+      ".validate": "newData.hasChildren(['apiKey', 'authDomain', 'databaseURL', 'projectId', 'appId'])",
+      "apiKey": { ".validate": "newData.isString() && newData.val().length < 300" },
+      "authDomain": { ".validate": "newData.isString() && newData.val().length < 300" },
+      "databaseURL": { ".validate": "newData.isString() && newData.val().length < 300" },
+      "projectId": { ".validate": "newData.isString() && newData.val().length < 300" },
+      "appId": { ".validate": "newData.isString() && newData.val().length < 300" },
+      "storageBucket": { ".validate": "newData.isString() && newData.val().length < 300" },
+      "messagingSenderId": { ".validate": "newData.isString() && newData.val().length < 300" },
+      "$other": { ".validate": false }
+    },
+
+    "profiles": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase() === 'panha.flynnman@gmail.com'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+        ".validate": "newData.hasChildren(['name', 'email'])",
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+        "email": { ".validate": "newData.isString() && newData.val().toLowerCase() === auth.token.email.toLowerCase()" },
+        "headline": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "genre": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "loc": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "bio": { ".validate": "newData.isString() && newData.val().length <= 280" },
+        "photo": { ".validate": "newData.isString() && newData.val().length <= 70000" },
+        "createdAt": { ".validate": "newData.isNumber() && (!data.exists() || data.val() === newData.val())" },
+        "lastSeen": { ".validate": "newData.isNumber()" },
+        "books": { ".validate": "newData.isNumber()" },
+        "finished": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+        "books": {
+          "$id": {
+            ".validate": "newData.hasChildren(['id', 'title', 'status'])",
+            "id": { ".validate": "newData.val() === $id" },
+            "title": { ".validate": "newData.isString() && newData.val().length <= 300" },
+            "status": { ".validate": "newData.isString() && newData.val().length <= 20" }
+          }
+        },
+        "covers": {
+          "$id": { ".validate": "newData.isString() && newData.val().length <= 120000" }
+        },
+        "prefs": {
+          ".validate": "newData.hasChildren()",
+          "goal": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999" }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

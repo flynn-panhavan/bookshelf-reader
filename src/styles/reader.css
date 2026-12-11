@@ -1,0 +1,78 @@
+/* Reader overlay. The page keeps its own reading themes (paper, sepia, dark, black).
+   Bars, panel and settings use Soft Glass classes. Inside #rd the theme tokens follow the
+   reading theme, so every sg- component matches the page. The text sits on a "page" sheet
+   over a "desk" background. Tap the text to hide the bars (focus mode). */
+/* Swatch colours for the four reading themes */
+:root{--sw-paper:#fbf8f1;--sw-sepia:#f1e4c8;--sw-dark:#1f2024;--sw-black:#000}
+#rd{--rbg:#fbf8f1;--page:#fbf8f1;--desk:#ece6d9;--rfg:#26221c;--rmut:#7d7365;--rline:rgba(128,118,100,.3);color-scheme:light;
+ --bh:calc(52px + env(safe-area-inset-top,0px));--fh:calc(84px + env(safe-area-inset-bottom,0px));
+ --bg:var(--rbg);--text:var(--rfg);--text-2:color-mix(in srgb,var(--rfg) 80%,var(--rbg));--muted:var(--rmut);
+ --surface:color-mix(in srgb,var(--rbg) 90%,var(--on-accent));--surface-2:color-mix(in srgb,var(--rfg) 7%,var(--rbg));
+ --border:var(--rline);--border-strong:color-mix(in srgb,var(--rfg) 22%,transparent);
+ --glass:color-mix(in srgb,var(--desk) 84%,transparent);--glass-border:var(--rline);
+ position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--desk);color:var(--rfg)}
+#rd[hidden]{display:none}
+#rd[data-th=sepia]{--rbg:#f4e8cf;--page:#f4e8cf;--desk:#e6d7b4;--rfg:#43351f;--rmut:#7a6641}
+#rd[data-th=dark]{--rbg:#25262b;--page:#25262b;--desk:#18191c;--rfg:#d5d6da;--rmut:#9a9da6;color-scheme:dark}
+#rd[data-th=black]{--rbg:#0e0e0e;--page:#0e0e0e;--desk:#000;--rfg:#b8b8b8;--rmut:#8a8a8a;color-scheme:dark;--surface:#171717}
+/* Top and bottom bars float over the page; focus mode slides them away */
+.rbar,.rfoot{position:absolute;left:0;right:0;z-index:6;display:flex;align-items:center;gap:8px;padding:8px 14px;transition:transform .3s var(--spring),opacity .3s var(--spring)}
+.rbar{top:0;padding-top:calc(8px + env(safe-area-inset-top,0px));border-width:0 0 1px}
+.rfoot{bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-width:1px 0 0;flex-wrap:wrap}
+#rd.focus .rbar:not(:focus-within){transform:translateY(-100%);opacity:0;pointer-events:none}
+#rd.focus .rfoot:not(:focus-within){transform:translateY(100%);opacity:0;pointer-events:none}
+.rprog{position:absolute;top:0;left:0;right:0;height:3px;z-index:7;background:transparent;pointer-events:none}
+.rprog i{display:block;height:100%;width:0;background:var(--accent);border-radius:0 3px 3px 0;transition:width .3s var(--spring)}
+.rb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sg-btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent-text);background:var(--accent-soft)}
+.rt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-family:var(--font);font-weight:700}
+.rbody{flex:1;display:flex;min-height:0;position:relative}
+#rc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;text-align:center;padding:calc(var(--bh) + 20px) 16px calc(var(--fh) + 20px)}
+#rc:focus-visible{outline-offset:-2px}
+/* The page sheet */
+#rc article{max-width:var(--w,680px);margin:0 auto;padding:56px clamp(24px,6vw,68px) 64px;background:var(--page);border:1px solid var(--rline);border-radius:6px;
+ box-shadow:var(--shadow-md);font:var(--fs,19px)/var(--lh,1.7) var(--ff,Georgia,serif);text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;
+ font-kerning:normal;font-variant-ligatures:common-ligatures;text-rendering:optimizeLegibility}
+#rc article img{max-width:100%;height:auto;border-radius:3px}
+/* Book typography: indented paragraphs, no gap between them */
+#rc article p{margin:0;text-indent:1.5em}
+#rc article :is(h1,h2,h3,h4,h5,h6,hr,blockquote,figure,img,ul,ol,table,pre)+p,#rc article>p:first-child,#rc article li p,#rc article blockquote p{text-indent:0}
+#rc article li p{margin:0 0 .5em}
+#rc h1,#rc h2,#rc h3,#rc h4{font-family:Georgia,"Times New Roman",serif;line-height:1.25;text-align:center;text-wrap:balance;hyphens:manual;letter-spacing:-.01em}
+#rc h1{font-size:1.65em;font-weight:700;margin:.3em 0 1.4em}
+#rc h1::after{content:"";display:block;width:44px;height:2px;margin:.75em auto 0;background:var(--accent);border-radius:2px}
+#rc h2{font-size:1.3em;margin:1.8em 0 1em}#rc h3,#rc h4{font-size:1.1em;margin:1.6em 0 .8em}
+#rc article>:is(h1,h2):first-child+p::first-letter{float:left;font-size:3.4em;line-height:.82;padding:.07em .1em 0 0;font-weight:700;color:var(--accent-text)}
+#rc hr{border:0;text-align:center;margin:2em 0;height:1em;line-height:1}#rc hr::after{content:"\2022  \2022  \2022";color:var(--rmut);letter-spacing:.3em}
+#rc blockquote{border-left:3px solid var(--accent);margin:1.2em 0;padding:.1em 0 .1em 1.1em;font-style:italic;color:var(--text-2)}
+#rc a[data-h]{text-decoration:underline;text-decoration-color:var(--rline);text-underline-offset:3px;cursor:pointer}#rc a[data-h]:hover{text-decoration-color:currentColor}
+#rc mark{background:var(--accent-soft);color:inherit;box-shadow:0 0 0 2px var(--accent-soft);border-radius:3px}
+#rc canvas,#rc .pg{display:block;margin:12px auto;box-shadow:var(--shadow-md);border-radius:3px}
+#rd[data-th=dark] canvas,#rd[data-th=black] canvas{filter:invert(.92) hue-rotate(180deg)}
+.rmsg{max-width:460px;margin:80px auto;padding:0 20px;color:var(--rmut);text-align:center}.rmut{color:var(--rmut);font-size:13px;margin:10px 4px}
+.nx{text-align:center;margin:44px 0 0;text-indent:0}
+/* Side panel: contents, search, bookmarks. A solid surface, not glass. */
+#rp{position:absolute;right:0;top:0;bottom:0;z-index:5;width:330px;max-width:90vw;border-left:1px solid var(--rline);background:var(--page);overflow:auto;padding:calc(var(--bh) + 10px) 12px calc(var(--fh) + 10px);box-shadow:var(--shadow-lg);animation:sg-drop .22s var(--spring)}
+#rp[hidden],#rs[hidden]{display:none}
+.rp-tabs{display:flex;width:100%;margin-bottom:8px}.rp-tabs button{flex:1}
+#rp .sg-input{margin:2px 0 8px}
+.li{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text-2);border-radius:var(--radius-sm);padding:9px 10px;font-size:13px;cursor:pointer;transition:background .15s,color .15s}
+.li:hover{background:var(--hover);color:var(--text)}
+.li2{display:flex;align-items:center;gap:4px}.li2 .li{flex:1;min-width:0}
+/* Reading settings popover */
+#rs{position:absolute;right:10px;top:calc(var(--bh) + 6px);z-index:7;border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:6px 12px;width:400px;max-width:94vw;animation:sg-drop .22s var(--spring)}
+.rr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.rr>.sg-label{width:62px;flex:none}.rr-c{display:flex;gap:6px}
+#rs .sg-seg button{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.rsw{width:10px;height:10px;border-radius:50%;border:1px solid var(--border-strong);flex:none}
+[data-v=paper] .rsw{background:var(--sw-paper)}[data-v=sepia] .rsw{background:var(--sw-sepia)}[data-v=dark] .rsw{background:var(--sw-dark)}[data-v=black] .rsw{background:var(--sw-black)}
+/* Footer */
+#r-st{flex:1 0 100%;text-align:center;font-size:11.5px;order:-1}
+#r-sl{flex:1;width:auto;min-width:0;padding:0;border:0;background:none;accent-color:var(--accent)}
+/* Small screens: the page fills the screen, no sheet */
+@media (max-width:700px){
+ #rd[data-th]{background:var(--page)}
+ #rc{padding-left:0;padding-right:0}
+ #rc article{border:0;border-radius:0;box-shadow:none;padding:12px 22px 48px;background:none}
+ .rbar .lbl{display:none}.rbar .sg-btn{width:38px;min-width:38px;padding:0}.rb{flex-wrap:nowrap}.rbar{gap:6px;padding-left:10px;padding-right:10px}
+ #rs{left:10px;right:10px;width:auto;max-width:none}}

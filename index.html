@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Bookshelf: a personal ebook reader and reading list that syncs to your account. Reads EPUB, MOBI, PDF, DOCX, HTML, TXT and CBZ.">
+<title>Bookshelf — reader and reading list</title>
+<link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="public/apple-touch-icon.png">
+<script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
+<link rel="stylesheet" href="soft-glass/vendor/fontawesome/css/fontawesome.min.css">
+<link rel="stylesheet" href="soft-glass/vendor/fontawesome/css/solid.min.css">
+<link rel="stylesheet" href="soft-glass/soft-glass.css">
+<link rel="stylesheet" href="src/styles/app.css">
+<link rel="stylesheet" href="src/styles/reader.css">
+<script src="soft-glass/soft-glass.js" defer></script>
+</head>
+<body>
+<noscript><p class="nojs">Bookshelf needs JavaScript to run.</p></noscript>
+<div class="sg-auth" id="auth">
+<section class="sg-brand-panel" aria-label="About Bookshelf">
+<span class="sg-orb o1" aria-hidden="true"></span><span class="sg-orb o2" aria-hidden="true"></span>
+<div class="sg-brand-name"><span class="sg-logo"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>Bookshelf</div>
+<div class="sg-pitch"><h2>Your library, on every device.</h2><p>Read, organise and pick up exactly where you stopped.</p><ul>
+<li><i class="fa-solid fa-book-open" aria-hidden="true"></i> Reads EPUB, MOBI, PDF, DOCX and more</li>
+<li><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Shelves and progress sync in real time</li>
+<li><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> A year in review of what you read</li></ul></div>
+<div class="sg-float-card sg-float auth-float"><div class="auth-float-h"><span class="sg-icon-chip"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></span><div><small>Currently reading</small><b>Page 214 of 320</b></div></div><div class="sg-meter" style="--value:67%"><span></span></div></div>
+</section>
+<main class="sg-auth-main" id="auth-main" aria-live="polite"></main>
+</div>
+<div class="sg-app" id="app" hidden>
+<aside class="sg-side"><div class="sg-brand"><span class="sg-logo"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>Bookshelf</div><nav id="nav" aria-label="Library"></nav><div class="goal" id="goal"></div><button type="button" class="sg-side-foot" data-tab="profile" aria-label="Open your profile"><span class="sg-avatar sm" id="side-av" aria-hidden="true"></span><span class="sg-user-t"><strong id="side-name"></strong><small id="side-email"></small></span></button></aside>
+<div class="sg-main">
+<header class="sg-bar sg-glass sg-top"><div class="sg-icon-field top-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input class="sg-input" id="q" type="search" placeholder="Search books, authors, genres or formats…" aria-label="Search books"></div><span class="top-actions"><button class="sg-btn" id="addb" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i>Add book</button><label class="sg-btn primary sg-upload-btn" id="impb"><input class="sg-upload-input" type="file" id="imp" multiple><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>Import files</label><span class="sg-pop"><button type="button" data-sg-menu="user-menu" aria-expanded="false" aria-haspopup="menu" aria-label="Account menu"><span class="sg-avatar sm" id="top-av" aria-hidden="true"></span></button><div class="sg-menu sg-glass" id="user-menu" hidden><button type="button" class="sg-menu-item" data-tab="profile"><i class="fa-solid fa-user" aria-hidden="true"></i> Profile</button><button type="button" class="sg-menu-item" data-tab="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</button><button type="button" class="sg-menu-item" data-tab="admin" id="mi-admin" hidden><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Admin</button><div class="sg-menu-sep"></div><button type="button" class="sg-menu-item danger" data-act="signout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sign out</button></div></span></span></header>
+<main class="sg-page"><div class="sg-stack" id="main"></div></main></div></div>
+<dialog id="dlg" class="sg-dialog sg-glass"></dialog>
+<div id="rd" hidden data-th="paper">
+<div class="rprog" aria-hidden="true"><i></i></div>
+<div class="rbar sg-glass"><button id="r-x" class="sg-btn sm ghost" aria-label="Back to library"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span class="lbl">Library</span></button><span class="rt" id="r-t"></span><span class="rb">
+<button id="r-toc" class="sg-btn sm" aria-label="Contents"><i class="fa-solid fa-list" aria-hidden="true"></i><span class="lbl">Contents</span></button>
+<button id="r-find" class="sg-btn sm" aria-label="Search in book"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="lbl">Search</span></button>
+<button id="r-mk" class="sg-btn sm" aria-pressed="false"><i class="fa-solid fa-bookmark" aria-hidden="true"></i><span class="lbl">Bookmark</span></button>
+<button id="r-aa" class="sg-btn sm" aria-label="Reading settings" aria-haspopup="dialog"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span class="lbl">Aa</span></button></span></div>
+<div class="rbody"><div id="rc" tabindex="0"></div><div id="rp" hidden></div>
+<div id="rs" class="sg-glass" role="dialog" aria-label="Reading settings" hidden>
+<div class="rr"><span class="sg-label">Size</span><span class="rr-c"><button class="sg-btn sm" data-s="1" data-d="-1" aria-label="Smaller text">A−</button><button class="sg-btn sm" data-s="1" data-d="1" aria-label="Larger text">A+</button></span></div>
+<div class="rr"><span class="sg-label">Font</span><span class="sg-seg"><button data-k="ff" data-v="serif">Serif</button><button data-k="ff" data-v="sans">Sans</button></span></div>
+<div class="rr"><span class="sg-label">Spacing</span><span class="sg-seg"><button data-k="lh" data-v="1.45">Tight</button><button data-k="lh" data-v="1.7">Normal</button><button data-k="lh" data-v="2">Loose</button></span></div>
+<div class="rr"><span class="sg-label">Width</span><span class="sg-seg"><button data-k="w" data-v="560">Narrow</button><button data-k="w" data-v="680">Medium</button><button data-k="w" data-v="860">Wide</button></span></div>
+<div class="rr"><span class="sg-label">Theme</span><span class="sg-seg"><button data-k="th" data-v="paper"><i class="rsw" aria-hidden="true"></i>Paper</button><button data-k="th" data-v="sepia"><i class="rsw" aria-hidden="true"></i>Sepia</button><button data-k="th" data-v="dark"><i class="rsw" aria-hidden="true"></i>Dark</button><button data-k="th" data-v="black"><i class="rsw" aria-hidden="true"></i>Black</button></span></div>
+</div></div>
+<div class="rfoot sg-glass"><span id="r-st" class="sg-small" aria-live="polite"></span><button id="r-pv" class="sg-btn sm"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i>Prev</button><input type="range" id="r-sl" min="0" max="1000" value="0" aria-label="Position in book"><button id="r-nx" class="sg-btn sm">Next<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></div>
+</div>
+<!-- Libraries (pinned versions). See README to host them locally for offline use. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<!-- Firebase (compat build, pinned). The app shows an error screen with Retry if these cannot load. -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<!-- App scripts: classic scripts that share globals, so the order below matters. -->
+<script src="src/modules/data/catalog.js"></script>
+<script src="src/config/app-config.js"></script>
+<script src="src/utils/utils.js"></script>
+<script src="src/config/constants.js"></script>
+<script src="src/core/state.js"></script>
+<script src="src/core/file-store.js"></script>
+<script src="src/core/cloud.js"></script>
+<script src="src/modules/reader/config.js"></script>
+<script src="src/modules/reader/sanitize.js"></script>
+<script src="src/modules/reader/formats/epub.js"></script>
+<script src="src/modules/reader/formats/pdf.js"></script>
+<script src="src/modules/reader/formats/cbz.js"></script>
+<script src="src/modules/reader/formats/mobi.js"></script>
+<script src="src/modules/reader/reader.js"></script>
+<script src="src/modules/reader/panel.js"></script>
+<script src="src/modules/reader/controls.js"></script>
+<script src="src/modules/reader/tour.js"></script>
+<script src="src/modules/ui/shell.js"></script>
+<script src="src/modules/ui/library.js"></script>
+<script src="src/modules/ui/stats.js"></script>
+<script src="src/modules/ui/discover.js"></script>
+<script src="src/modules/ui/book-dialog.js"></script>
+<script src="src/modules/ui/events.js"></script>
+<script src="src/modules/ui/auth.js"></script>
+<script src="src/modules/ui/account.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
